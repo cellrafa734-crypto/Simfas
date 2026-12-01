@@ -10,6 +10,8 @@
     $statusLabels = [
         'menunggu' => 'Menunggu Persetujuan',
         'disetujui' => 'Disetujui',
+        'sedang_digunakan' => 'Sedang Digunakan',
+        'selesai' => 'Selesai',
         'ditolak' => 'Ditolak',
         'dibatalkan' => 'Dibatalkan',
     ];
@@ -17,6 +19,8 @@
     $statusColors = [
         'menunggu' => 'warning',
         'disetujui' => 'success',
+        'sedang_digunakan' => 'primary',
+        'selesai' => 'secondary',
         'ditolak' => 'danger',
         'dibatalkan' => 'secondary',
     ];
@@ -24,10 +28,10 @@
     $isAdmin = auth()->user()->role === 'admin';
     $isOwner = $borrowing->user_id === auth()->id();
 
-    // Ikon SVG inline (tanpa emoji dan tanpa library tambahan)
     $svg = fn (string $d) => new \Illuminate\Support\HtmlString(
         '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>'
     );
+
     $icons = [
         'user' => '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
         'building' => '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4M10 10h4M10 14h4M10 18h4"/>',
@@ -37,11 +41,13 @@
     ];
 
     $mins = $borrowing->start_at->diffInMinutes($borrowing->end_at);
+
     $duration = trim(
         (intdiv($mins, 1440) ? intdiv($mins, 1440) . ' hari ' : '') .
         (intdiv($mins % 1440, 60) ? intdiv($mins % 1440, 60) . ' jam ' : '') .
         ($mins % 60 ? ($mins % 60) . ' menit' : '')
     ) ?: '-';
+
     $fmtDate = fn ($d) => $d->locale('id')->translatedFormat('d F Y');
 @endphp
 
@@ -111,7 +117,6 @@
         overflow-wrap: anywhere;
     }
 
-    /* Baris informasi: label di kiri (redup), nilai di kanan (tegas) */
     .info-row {
         display: grid;
         grid-template-columns: 140px 1fr;
@@ -199,9 +204,7 @@
         padding-bottom: 27px;
     }
 
-    .timeline-item:last-child {
-        padding-bottom: 0;
-    }
+    .timeline-item:last-child { padding-bottom: 0; }
 
     .timeline-dot {
         position: absolute;
@@ -236,9 +239,7 @@
         transition: .2s ease;
     }
 
-    .detail-btn:hover {
-        transform: translateY(-2px);
-    }
+    .detail-btn:hover { transform: translateY(-2px); }
 
     .detail-back {
         color: white;
@@ -409,12 +410,32 @@
                         Pengajuan sedang menunggu keputusan Admin.
                     </div>
                 </div>
-            @elseif($status === 'disetujui')
+            @elseif(in_array($status, ['disetujui', 'sedang_digunakan', 'selesai']))
                 <div class="timeline-item active">
                     <span class="timeline-dot"></span>
                     <div class="detail-value text-success">Peminjaman disetujui</div>
                     <div class="small text-muted">
                         Admin telah menyetujui permohonan peminjaman.
+                    </div>
+                </div>
+            @endif
+
+            @if($status === 'sedang_digunakan' || $status === 'selesai')
+                <div class="timeline-item active">
+                    <span class="timeline-dot"></span>
+                    <div class="detail-value text-primary">Fasilitas sedang digunakan</div>
+                    <div class="small text-muted">
+                        Peminjaman telah dimulai.
+                    </div>
+                </div>
+            @endif
+
+            @if($status === 'selesai')
+                <div class="timeline-item active">
+                    <span class="timeline-dot"></span>
+                    <div class="detail-value text-secondary">Peminjaman selesai</div>
+                    <div class="small text-muted">
+                        Penggunaan fasilitas telah ditandai selesai oleh Admin.
                     </div>
                 </div>
             @elseif($status === 'ditolak')
@@ -439,7 +460,7 @@
     </div>
 
     @if(($isAdmin && $status === 'menunggu') || ($isOwner && $status === 'menunggu'))
-        <div class="detail-card">
+        <div class="detail-card mb-4">
             <h5 class="detail-section-title">Tindakan Pengajuan</h5>
 
             @if($availableUnits !== null && $availableUnits < $borrowing->units)
@@ -488,6 +509,38 @@
                 @endif
 
             </div>
+        </div>
+    @endif
+
+    {{-- Tindakan Admin: Mulai Digunakan --}}
+    @if($isAdmin && $status === 'disetujui')
+        <div class="detail-card mb-4">
+            <h5 class="detail-section-title">Tindakan Peminjaman</h5>
+
+            <form method="POST" action="/borrowings/{{ $borrowing->id }}/start">
+                @csrf
+                <button type="submit"
+                        class="btn btn-primary detail-btn"
+                        onclick="return confirm('Mulai gunakan fasilitas ini?')">
+                    Mulai Digunakan
+                </button>
+            </form>
+        </div>
+    @endif
+
+    {{-- Tindakan Admin: Tandai Selesai --}}
+    @if($isAdmin && $status === 'sedang_digunakan')
+        <div class="detail-card mb-4">
+            <h5 class="detail-section-title">Tindakan Peminjaman</h5>
+
+            <form method="POST" action="/borrowings/{{ $borrowing->id }}/finish">
+                @csrf
+                <button type="submit"
+                        class="btn btn-success detail-btn"
+                        onclick="return confirm('Tandai peminjaman ini sudah selesai?')">
+                    Tandai Selesai
+                </button>
+            </form>
         </div>
     @endif
 
