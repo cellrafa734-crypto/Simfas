@@ -1,13 +1,12 @@
+
 @php
     /*
     |--------------------------------------------------------------------------
-    | Data tampilan layout (hanya membaca data; tidak mengubah logika aplikasi)
+    | Data tampilan layout
     |--------------------------------------------------------------------------
     */
     $user = auth()->user();
 
-    // Judul halaman: pakai @section('title') bila view menyediakannya,
-    // jika tidak, tentukan otomatis dari URL (semua URL lama tetap sama).
     $pageTitle = trim($__env->yieldContent('title'));
     if ($pageTitle === '') {
         $pageTitle = match (true) {
@@ -37,14 +36,10 @@
             ->implode('') ?: 'U';
     }
 
-    // Teks awal tanggal (diganti otomatis oleh JavaScript sesuai zona waktu perangkat).
     $todayText = now('Asia/Jakarta')->locale('id')->translatedFormat('l, d F Y');
 
-    // Penentu menu aktif.
     $cur = fn (string ...$patterns) => request()->is(...$patterns);
 
-    // Struktur menu sidebar. Item dengan 'children' tampil sebagai grup yang bisa dibuka-tutup;
-    // hak akses per peran tetap sama seperti sebelumnya.
     $navSections = [];
     if ($user) {
         $icon = [
@@ -88,7 +83,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#0a1f44">
+    <meta name="theme-color" content="#07152e">
     <title>{{ $pageTitle }} — SIMFAS Kampus</title>
     <script>try { if (localStorage.getItem('simfasSidebar') === 'collapsed') document.documentElement.classList.add('sb-collapsed'); } catch (e) {}</script>
     <link rel="icon" href="{{ asset('favicon.ico') }}">
@@ -99,11 +94,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        /* =====================================================================
-           1. DESIGN TOKENS
-           Satu sumber untuk warna, radius, bayangan, dan kecepatan animasi.
-           Radius: kontainer (card, modal, tabel) = 16px | kontrol (input, tombol) = 12px
-           ===================================================================== */
         :root {
             --navy-950: #06142e;
             --navy-900: #0a1f44;
@@ -115,18 +105,18 @@
             --blue-500: #3b82f6;
             --blue-400: #60a5fa;
             --blue-100: #dbeafe;
-            --blue-50:  #eff6ff;
+            --blue-50: #eff6ff;
 
-            --ink:      #10244a;
+            --ink: #10244a;
             --ink-soft: #3d5378;
-            --muted:    #6c7f9d;
-            --line:     #e2e9f4;
-            --surface:  #ffffff;
-            --bg:       #f3f6fb;
+            --muted: #6c7f9d;
+            --line: #e2e9f4;
+            --surface: #ffffff;
+            --bg: #f3f6fb;
 
-            --radius-lg: 16px;   /* rounded-2xl : card, modal, tabel          */
-            --radius-md: 12px;   /* rounded-xl  : input, tombol, alert, menu  */
-            --radius-sm: 10px;   /* rounded-lg  : tombol kecil, pagination    */
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 10px;
 
             --shadow-xs: 0 1px 2px rgba(10, 31, 68, .05);
             --shadow-sm: 0 1px 2px rgba(10, 31, 68, .04), 0 6px 20px rgba(10, 31, 68, .06);
@@ -138,7 +128,6 @@
             --sidebar-w: 272px;
             --header-h: 74px;
 
-            /* Jembatan ke Bootstrap 5 agar komponen bawaan ikut berwarna biru */
             --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
             --bs-body-color: var(--ink);
             --bs-body-bg: var(--bg);
@@ -156,11 +145,7 @@
             --bs-border-radius-xl: 20px;
         }
 
-        /* =====================================================================
-           2. DASAR
-           ===================================================================== */
         *, *::before, *::after { box-sizing: border-box; }
-
         html { -webkit-text-size-adjust: 100%; }
 
         body {
@@ -211,9 +196,7 @@
         }
         .skip-link:focus { transform: translateY(0); color: #fff; }
 
-        /* =====================================================================
-           3. SIDEBAR (biru navy)
-           ===================================================================== */
+        /* SIDEBAR */
         .simfas-sidebar {
             position: fixed;
             inset: 0 auto 0 0;
@@ -226,9 +209,11 @@
             padding: 22px 16px max(18px, env(safe-area-inset-bottom));
             color: #cfe0fb;
             background:
-                radial-gradient(120% 55% at 0% 0%, rgba(59, 130, 246, .30), transparent 60%),
-                linear-gradient(180deg, var(--navy-900) 0%, var(--navy-950) 100%);
-            box-shadow: 6px 0 30px rgba(6, 20, 46, .18);
+                radial-gradient(ellipse at 10% 0%, rgba(59, 130, 246, .32), transparent 48%),
+                radial-gradient(ellipse at 100% 80%, rgba(37, 99, 235, .13), transparent 45%),
+                linear-gradient(160deg, #102b59 0%, #081a38 48%, #050f23 100%);
+            border-right: 1px solid rgba(148, 185, 245, .14);
+            box-shadow: 10px 0 40px rgba(4, 14, 34, .22);
             transition: transform .38s var(--ease), width .38s var(--ease), visibility 0s linear 0s;
         }
         .simfas-sidebar.is-dragging { transition: none !important; }
@@ -239,7 +224,7 @@
             gap: 12px;
             padding: 2px 6px 20px;
             margin-bottom: 4px;
-            border-bottom: 1px solid rgba(255, 255, 255, .09);
+            border-bottom: 1px solid rgba(255, 255, 255, .10);
         }
 
         .brand-link {
@@ -254,17 +239,20 @@
         .brand-link:hover { color: #fff; }
 
         .brand-logo {
-            width: 44px;
-            height: 44px;
+            width: 46px;
+            height: 46px;
             flex: none;
             display: grid;
             place-items: center;
-            border-radius: var(--radius-md);
-            background: linear-gradient(135deg, var(--blue-400), var(--blue-700));
-            box-shadow: 0 8px 20px rgba(37, 99, 235, .45), inset 0 1px 0 rgba(255, 255, 255, .35);
-            transition: transform .3s var(--ease);
+            border-radius: 15px;
+            background: linear-gradient(135deg, #60a5fa, #2563eb 65%, #1e40af);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, .42), inset 0 1px 0 rgba(255, 255, 255, .4);
+            transition: transform .35s var(--ease), box-shadow .35s;
         }
-        .brand-link:hover .brand-logo { transform: rotate(-6deg) scale(1.05); }
+        .brand-link:hover .brand-logo {
+            transform: rotate(-7deg) scale(1.06);
+            box-shadow: 0 14px 30px rgba(37, 99, 235, .55);
+        }
 
         .brand-logo svg {
             width: 24px;
@@ -292,7 +280,7 @@
             letter-spacing: .16em;
             white-space: nowrap;
             text-transform: uppercase;
-            color: rgba(170, 196, 238, .65);
+            color: rgba(170, 196, 238, .7);
         }
 
         .sidebar-close {
@@ -328,10 +316,9 @@
             font-weight: 700;
             letter-spacing: .15em;
             text-transform: uppercase;
-            color: rgba(160, 186, 228, .55);
+            color: rgba(160, 186, 228, .58);
         }
         .sidebar-nav > .nav-caption:first-of-type { margin-top: 18px; }
-
         .brand-text { min-width: 0; }
 
         .side-link {
@@ -342,9 +329,9 @@
             gap: 12px;
             width: 100%;
             margin-bottom: 6px;
-            padding: 11px 14px;
-            border: 0;
-            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            border: 1px solid transparent;
+            border-radius: 13px;
             background: transparent;
             color: rgba(214, 227, 250, .78);
             font-family: inherit;
@@ -354,7 +341,7 @@
             text-align: left;
             text-decoration: none;
             cursor: pointer;
-            transition: color .25s, padding .38s var(--ease), gap .38s var(--ease);
+            transition: color .25s, padding .38s var(--ease), gap .38s var(--ease), background .25s, border-color .25s;
         }
 
         .side-link .label {
@@ -382,7 +369,6 @@
         .side-link.has-active { color: #fff; }
         .side-link:hover .nav-icon { transform: scale(1.12); }
 
-        /* Pil bayangan: pil hover mengikuti kursor, pil aktif meluncur antar menu */
         .nav-pill {
             position: absolute;
             top: 0;
@@ -390,26 +376,25 @@
             z-index: 0;
             width: 0;
             height: 0;
-            border-radius: var(--radius-md);
+            border-radius: 13px;
             opacity: 0;
             pointer-events: none;
             will-change: transform, width, height;
             transition: transform .38s var(--ease), width .38s var(--ease), height .38s var(--ease), opacity .25s;
         }
         .nav-pill.is-sync { transition: none; }
-        .nav-pill-hover { background: rgba(255, 255, 255, .09); }
+        .nav-pill-hover { background: rgba(255, 255, 255, .075); }
         .nav-pill-active {
-            background: linear-gradient(100deg, var(--blue-500), var(--blue-700));
-            box-shadow: 0 10px 22px rgba(37, 99, 235, .38), inset 0 1px 0 rgba(255, 255, 255, .22);
+            background: linear-gradient(105deg, #3b82f6, #1d4ed8);
+            border: 1px solid rgba(147, 197, 253, .25);
+            box-shadow: 0 10px 24px rgba(37, 99, 235, .36), inset 0 1px 0 rgba(255, 255, 255, .2);
         }
 
-        /* Tanpa JavaScript: menu aktif tetap diberi latar sendiri */
         .sidebar-nav:not(.has-pills) .side-link.active {
-            background: linear-gradient(100deg, var(--blue-500), var(--blue-700));
-            box-shadow: 0 10px 22px rgba(37, 99, 235, .38), inset 0 1px 0 rgba(255, 255, 255, .22);
+            background: linear-gradient(105deg, #3b82f6, #1d4ed8);
+            box-shadow: 0 10px 24px rgba(37, 99, 235, .36);
         }
 
-        /* Grup menu bersarang */
         .nav-chevron {
             width: 16px;
             height: 16px;
@@ -451,7 +436,7 @@
         }
 
         .side-sub {
-            padding: 9px 14px 9px 46px;
+            padding: 10px 14px 10px 46px;
             font-size: .82rem;
             font-weight: 500;
         }
@@ -459,7 +444,7 @@
         .sidebar-footer {
             margin-top: 12px;
             padding-top: 14px;
-            border-top: 1px solid rgba(255, 255, 255, .09);
+            border-top: 1px solid rgba(255, 255, 255, .10);
         }
 
         .sidebar-user {
@@ -468,6 +453,7 @@
             gap: 11px;
             margin-bottom: 10px;
             padding: 10px 12px;
+            border: 1px solid rgba(255, 255, 255, .09);
             border-radius: var(--radius-md);
             background: rgba(255, 255, 255, .06);
         }
@@ -477,10 +463,12 @@
 
         .side-link.logout { color: rgba(214, 227, 250, .85); }
         .side-link.logout:hover,
-        .side-link.collapse-btn:hover { background: rgba(255, 255, 255, .1); }
+        .side-link.collapse-btn:hover {
+            background: rgba(255, 255, 255, .09);
+            border-color: rgba(255, 255, 255, .08);
+        }
         .side-link.logout:hover .nav-icon { transform: translateX(3px); }
 
-        /* Tombol ciutkan menu (hanya desktop) */
         .side-link.collapse-btn { display: none; margin-bottom: 0; color: rgba(190, 208, 240, .7); }
         .collapse-btn .nav-icon { transition: transform .38s var(--ease); }
         .collapse-btn:hover .nav-icon { transform: none; }
@@ -497,7 +485,6 @@
             white-space: nowrap;
         }
 
-        /* Tooltip untuk mode ikon */
         .nav-tooltip {
             position: fixed;
             top: 0;
@@ -506,7 +493,7 @@
             padding: 7px 12px;
             border: 1px solid rgba(255, 255, 255, .12);
             border-radius: var(--radius-sm);
-            background: var(--navy-950);
+            background: #06142e;
             color: #fff;
             font-size: .78rem;
             font-weight: 600;
@@ -523,9 +510,9 @@
             position: fixed;
             inset: 0;
             z-index: 1040;
-            background: rgba(6, 20, 46, .55);
-            backdrop-filter: blur(2px);
-            -webkit-backdrop-filter: blur(2px);
+            background: rgba(6, 20, 46, .65);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
             opacity: 0;
             visibility: hidden;
             transition: opacity .3s var(--ease), visibility 0s linear .3s;
@@ -537,9 +524,7 @@
         }
         .sidebar-overlay.is-dragging { visibility: visible; transition: none; }
 
-        /* =====================================================================
-           4. AREA UTAMA + HEADER
-           ===================================================================== */
+        /* AREA UTAMA DAN NAVBAR */
         .simfas-main {
             min-height: 100vh;
             min-height: 100dvh;
@@ -558,11 +543,14 @@
             align-items: center;
             justify-content: space-between;
             gap: 16px;
-            background: rgba(255, 255, 255, .82);
-            backdrop-filter: saturate(160%) blur(16px);
-            -webkit-backdrop-filter: saturate(160%) blur(16px);
-            border-bottom: 1px solid var(--line);
-            box-shadow: var(--shadow-xs);
+            background: rgba(7, 21, 46, .92);
+            background-image:
+                radial-gradient(ellipse at 10% 0%, rgba(59, 130, 246, .22), transparent 55%),
+                linear-gradient(110deg, rgba(8, 26, 56, .97), rgba(13, 39, 80, .95));
+            backdrop-filter: saturate(150%) blur(18px);
+            -webkit-backdrop-filter: saturate(150%) blur(18px);
+            border-bottom: 1px solid rgba(147, 197, 253, .16);
+            box-shadow: 0 8px 28px rgba(4, 14, 34, .18);
         }
 
         .header-left {
@@ -578,15 +566,15 @@
             height: 42px;
             flex: none;
             place-items: center;
-            border: 1px solid var(--line);
+            border: 1px solid rgba(147, 197, 253, .25);
             border-radius: var(--radius-md);
-            background: #fff;
-            color: var(--navy-800);
-            box-shadow: var(--shadow-xs);
+            background: rgba(255, 255, 255, .08);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
             cursor: pointer;
             transition: background-color .2s, transform .2s var(--ease), border-color .2s;
         }
-        .mobile-menu-btn:hover { background: var(--blue-50); border-color: #bcd3f7; }
+        .mobile-menu-btn:hover { background: rgba(96, 165, 250, .2); border-color: rgba(147, 197, 253, .5); }
         .mobile-menu-btn:active { transform: scale(.94); }
         .mobile-menu-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
 
@@ -598,7 +586,7 @@
             font-weight: 800;
             letter-spacing: -.02em;
             line-height: 1.2;
-            color: var(--navy-900);
+            color: #f8fbff;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -606,10 +594,10 @@
 
         .title-date {
             display: none;
-            margin-top: 2px;
+            margin-top: 3px;
             font-size: .72rem;
             font-weight: 500;
-            color: var(--muted);
+            color: rgba(205, 222, 249, .68);
         }
 
         .header-right {
@@ -624,18 +612,18 @@
             align-items: center;
             gap: 8px;
             padding: 9px 14px;
-            border: 1px solid var(--line);
+            border: 1px solid rgba(147, 197, 253, .2);
             border-radius: var(--radius-md);
-            background: #fff;
-            color: var(--ink-soft);
+            background: rgba(255, 255, 255, .07);
+            color: #d9e8ff;
             font-size: .8rem;
             font-weight: 600;
             white-space: nowrap;
-            box-shadow: var(--shadow-xs);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
         }
-        .date-chip svg { width: 16px; height: 16px; stroke: var(--blue-600); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+        .date-chip svg { width: 16px; height: 16px; stroke: #93c5fd; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
-        .header-divider { width: 1px; height: 30px; background: var(--line); }
+        .header-divider { width: 1px; height: 30px; background: rgba(147, 197, 253, .2); }
 
         .header-profile {
             display: flex;
@@ -655,8 +643,9 @@
             font-size: .85rem;
             font-weight: 700;
             letter-spacing: .02em;
-            background: linear-gradient(135deg, var(--navy-700), var(--blue-500));
-            box-shadow: 0 6px 14px rgba(37, 99, 235, .28), 0 0 0 3px #fff;
+            background: linear-gradient(135deg, #60a5fa, #2563eb 65%, #1e40af);
+            border: 2px solid rgba(191, 219, 254, .65);
+            box-shadow: 0 5px 16px rgba(37, 99, 235, .35), 0 0 0 3px rgba(255, 255, 255, .07);
         }
 
         .profile-text { min-width: 0; line-height: 1.2; }
@@ -664,7 +653,7 @@
             max-width: 190px;
             font-size: .85rem;
             font-weight: 700;
-            color: var(--navy-900);
+            color: #fff;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -672,10 +661,11 @@
         .profile-role {
             display: inline-block;
             margin-top: 4px;
-            padding: 2px 9px;
+            padding: 3px 9px;
+            border: 1px solid rgba(147, 197, 253, .22);
             border-radius: 999px;
-            background: var(--blue-100);
-            color: var(--blue-700);
+            background: rgba(59, 130, 246, .18);
+            color: #bfdbfe;
             font-size: .66rem;
             font-weight: 700;
             letter-spacing: .04em;
@@ -688,7 +678,6 @@
             max-width: 1640px;
             margin: 0 auto;
             padding: 30px 36px 56px;
-            /* "backwards": transform dilepas setelah animasi selesai */
             animation: pageEnter .55s var(--ease) backwards;
             transition: opacity .18s ease, transform .18s ease;
         }
@@ -697,20 +686,15 @@
 
         @keyframes pageEnter {
             from { opacity: 0; transform: translateY(14px); }
-            to   { opacity: 1; transform: translateY(0); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Transisi keluar saat berpindah halaman */
         body.is-leaving .page-content {
             opacity: 0;
             transform: translateY(-6px);
         }
 
-        /* =====================================================================
-           5. KOMPONEN GLOBAL (otomatis dipakai semua halaman)
-           ===================================================================== */
-
-        /* ---- Card ---- */
+        /* KOMPONEN GLOBAL */
         .card {
             --bs-card-border-radius: var(--radius-lg);
             --bs-card-inner-border-radius: calc(var(--radius-lg) - 1px);
@@ -726,7 +710,6 @@
         .card:has(> .table-responsive) { overflow: hidden; }
         .card-body { padding: 1.5rem; }
 
-        /* ---- Tombol + efek kilau (shimmer) ---- */
         .btn {
             --bs-btn-border-radius: var(--radius-md);
             position: relative;
@@ -750,7 +733,6 @@
             opacity: 0;
             transform: translateX(-130%) skewX(-22deg);
             background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, .45) 50%, transparent 100%);
-            background: linear-gradient(100deg, transparent 0%, color-mix(in srgb, currentColor 40%, transparent) 50%, transparent 100%);
         }
         .btn:hover::after,
         .btn:focus-visible::after {
@@ -759,7 +741,7 @@
         }
         @keyframes shimmer {
             from { transform: translateX(-130%) skewX(-22deg); }
-            to   { transform: translateX(300%)  skewX(-22deg); }
+            to { transform: translateX(300%) skewX(-22deg); }
         }
 
         .btn:hover:not(:disabled):not(.disabled) { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(10, 31, 68, .16); }
@@ -792,7 +774,6 @@
             --bs-btn-active-border-color: #9fc0f2;
         }
 
-        /* ---- Form ---- */
         :where(.page-content) label {
             display: inline-block;
             margin-bottom: .4rem;
@@ -822,7 +803,6 @@
         .form-select-sm { padding: .4rem .65rem; border-radius: var(--radius-sm); }
         .form-control::placeholder { color: #9aabc4; }
 
-        /* ---- Alert ---- */
         .alert {
             --bs-alert-border-radius: var(--radius-md);
             border-radius: var(--radius-md);
@@ -831,19 +811,17 @@
             animation: alertIn .45s var(--ease) backwards;
         }
         .alert-success { background: #ecfdf3; border-color: #b8ebcd; color: #14532d; }
-        .alert-danger  { background: #fef2f2; border-color: #fbcaca; color: #991b1b; }
+        .alert-danger { background: #fef2f2; border-color: #fbcaca; color: #991b1b; }
         .alert-warning { background: #fffbeb; border-color: #fde7a2; color: #854d0e; }
-        .alert-info    { background: var(--blue-50); border-color: #bfdbfe; color: #1e3a8a; }
+        .alert-info { background: var(--blue-50); border-color: #bfdbfe; color: #1e3a8a; }
         @keyframes alertIn {
             from { opacity: 0; transform: translateY(-8px); }
-            to   { opacity: 1; transform: translateY(0); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        /* ---- Badge ---- */
         .badge { border-radius: 999px; padding: .45em .8em; font-weight: 600; letter-spacing: .01em; }
         .badge.bg-secondary { background-color: #e6efff !important; color: #1e40af !important; }
 
-        /* ---- Modal & dropdown (disiapkan untuk tahap berikutnya) ---- */
         .modal-content {
             border: 0;
             border-radius: var(--radius-lg);
@@ -857,7 +835,6 @@
             box-shadow: var(--shadow-md);
         }
 
-        /* ---- Tabel + hover lembut ---- */
         .table {
             --bs-table-bg: transparent;
             --bs-table-color: var(--ink);
@@ -882,10 +859,8 @@
             white-space: nowrap;
         }
         .table tbody tr:last-child > * { border-bottom-width: 0; }
-        /* Kolom terakhir (tombol aksi) selalu satu baris agar tidak terpotong/bertumpuk */
         .table tbody td:last-child { white-space: nowrap; }
         .table .form-control-sm.w-auto { width: 150px !important; vertical-align: middle; }
-        /* Hover baris aktif di SEMUA tabel .table (tanpa perlu class table-hover) */
         .table > tbody > tr:hover > * {
             --bs-table-color-state: var(--bs-table-hover-color);
             --bs-table-bg-state: var(--bs-table-hover-bg);
@@ -917,10 +892,6 @@
             font-weight: 600;
         }
 
-        /* ---- Pagination ----
-           Project ini memakai view pagination Tailwind bawaan Laravel, padahal
-           yang dimuat hanya Bootstrap. Blok ini merapikannya tanpa mengubah
-           AppServiceProvider. */
         .page-content nav[role="navigation"] { margin-top: 1.25rem; }
         .page-content nav[role="navigation"] > div:first-child {
             display: flex;
@@ -967,14 +938,11 @@
         .page-content nav[role="navigation"] [aria-disabled="true"][aria-label] > span,
         .page-content nav[role="navigation"] > div:first-child > span { opacity: .5; cursor: not-allowed; }
 
-        /* Cadangan bila nanti beralih ke Paginator::useBootstrapFive() */
         .pagination { --bs-pagination-border-radius: var(--radius-sm); gap: 4px; }
         .page-link { border-radius: var(--radius-sm) !important; border-color: var(--line); color: var(--ink-soft); font-weight: 600; }
         .page-item.active .page-link { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
 
-        /* =====================================================================
-           6. RESPONSIF
-           ===================================================================== */
+        /* RESPONSIF */
         @media (min-width: 640px) {
             .page-content nav[role="navigation"] > div:first-child { display: none; }
             .page-content nav[role="navigation"] > div:last-child {
@@ -986,7 +954,6 @@
             }
         }
 
-        /* Desktop: mode ikon (sidebar diciutkan) */
         @media (min-width: 992px) {
             html.sb-collapsed { --sidebar-w: 84px; }
 
@@ -1015,14 +982,12 @@
             html.sb-collapsed .side-link .label { width: 0; opacity: 0; }
         }
 
-        /* Tablet & HP: sidebar menjadi drawer */
         @media (max-width: 991.98px) {
             .simfas-sidebar {
                 width: min(300px, 86vw);
                 touch-action: pan-y;
                 transform: translateX(-105%);
                 visibility: hidden;
-                /* visibility baru disembunyikan setelah animasi geser selesai */
                 transition: transform .38s var(--ease), visibility 0s linear .38s;
             }
             .simfas-sidebar.show {
@@ -1051,7 +1016,6 @@
             .header-title { font-size: 1.1rem; }
             .profile-name { max-width: 120px; }
 
-            /* Tabel: scroll horizontal mulus, kolom tidak menyempit/terpotong */
             .table { min-width: 720px; }
             .table > :not(caption) > * > * { padding: .8rem .95rem; }
             .table tbody td { min-width: 130px; }
@@ -1074,7 +1038,6 @@
             .title-date { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         }
 
-        /* Layar sangat kecil (<360px): hanya avatar di header (identitas tetap ada di drawer) */
         @media (max-width: 359.98px) {
             .profile-text { display: none; }
         }
@@ -1087,6 +1050,55 @@
                 scroll-behavior: auto !important;
             }
         }
+
+        /* SENTUHAN AKHIR: GLASS NAVBAR DAN SIDEBAR */
+        .simfas-sidebar::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: linear-gradient(120deg, rgba(255,255,255,.035), transparent 42%, rgba(59,130,246,.04));
+        }
+
+        .side-link:focus-visible,
+        .nav-parent:focus-visible {
+            outline: 2px solid #93c5fd;
+            outline-offset: 3px;
+        }
+
+        .top-header::after {
+            content: "";
+            position: absolute;
+            bottom: -1px;
+            left: 36px;
+            right: 36px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(96,165,250,.45), transparent);
+            pointer-events: none;
+        }
+
+        .header-profile {
+            padding: 6px 11px 6px 7px;
+            border: 1px solid rgba(147,197,253,.16);
+            border-radius: 14px;
+            background: rgba(255,255,255,.045);
+            transition: background .25s, border-color .25s, transform .25s;
+        }
+        .header-profile:hover {
+            background: rgba(255,255,255,.09);
+            border-color: rgba(147,197,253,.3);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 991.98px) {
+            .top-header::after { left: 20px; right: 20px; }
+        }
+        @media (max-width: 575.98px) {
+            .top-header::after { left: 14px; right: 14px; }
+            .header-profile { padding: 4px; border: 0; background: transparent; }
+            .header-profile:hover { background: transparent; transform: none; }
+        }
     </style>
 </head>
 
@@ -1094,7 +1106,6 @@
 <a class="skip-link" href="#mainContent">Lewati ke konten utama</a>
 
 @auth
-{{-- ===================== SIDEBAR ===================== --}}
 <aside class="simfas-sidebar" id="simfasSidebar" aria-label="Navigasi utama">
 
     <div class="sidebar-brand">
@@ -1167,7 +1178,6 @@
     </nav>
 
     <div class="sidebar-footer">
-        {{-- Identitas pengguna di drawer (hanya tampil di layar kecil) --}}
         <div class="sidebar-user">
             <div class="user-avatar" aria-hidden="true">{{ $initials }}</div>
             <div>
@@ -1200,7 +1210,6 @@
 <div class="nav-tooltip" id="navTooltip" role="tooltip"></div>
 @endauth
 
-{{-- ===================== AREA UTAMA ===================== --}}
 <div class="simfas-main @auth has-sidebar @endauth">
 
     @auth
@@ -1267,7 +1276,7 @@
 
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /* ---------- Tanggal saat ini (zona waktu perangkat) ---------- */
+    /* Tanggal saat ini */
     var todayText = new Intl.DateTimeFormat('id-ID', {
         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
     }).format(new Date());
@@ -1275,7 +1284,7 @@
         el.textContent = todayText;
     });
 
-    /* ---------- Sidebar: drawer, mode ikon, pil hover/aktif ---------- */
+    /* Sidebar */
     var root = document.documentElement;
     var sidebar = document.getElementById('simfasSidebar');
     var overlay = document.getElementById('sidebarOverlay');
@@ -1298,7 +1307,6 @@
         } catch (err) { return null; }
     }
 
-    /* Drawer (layar kecil) */
     function setSidebar(open) {
         if (!sidebar) return;
         sidebar.classList.toggle('show', open);
@@ -1320,7 +1328,6 @@
     if (closeBtn) closeBtn.addEventListener('click', function () { setSidebar(false); });
     if (overlay) overlay.addEventListener('click', function () { setSidebar(false); });
 
-    /* Pil: posisi dihitung relatif terhadap area scroll menu */
     function rectIn(el) {
         var n = nav.getBoundingClientRect();
         var r = el.getBoundingClientRect();
@@ -1331,7 +1338,6 @@
         pill.style.height = r.h + 'px';
         pill.style.transform = 'translate3d(' + r.x + 'px,' + r.y + 'px,0)';
     }
-    // Pindahkan pil tanpa animasi (mis. saat pertama muncul), lalu aktifkan animasi lagi
     function putInstant(pill, r) {
         pill.classList.add('is-sync');
         put(pill, r);
@@ -1341,7 +1347,6 @@
 
     var activeEl = nav ? nav.querySelector('a[aria-current="page"]') : null;
 
-    // Menu di dalam grup yang tertutup / mode ikon diwakili tombol induk grupnya
     function targetFor(el) {
         if (!el) return null;
         var g = el.closest('.nav-group');
@@ -1356,7 +1361,6 @@
         pillActive.style.opacity = '1';
     }
 
-    // Jaga posisi pil tetap pas selama layout beranimasi (grup membuka, sidebar menciut)
     function syncActive(ms) {
         if (!activeEl) return;
         pillActive.classList.add('is-sync');
@@ -1383,7 +1387,6 @@
         pillHover.style.opacity = '1';
     }
 
-    /* Tooltip (mode ikon) */
     function hideTip() { if (tip) tip.classList.remove('show'); }
     function showTip(el) {
         if (!tip || !isCollapsed()) return;
@@ -1396,7 +1399,6 @@
         tip.classList.add('show');
     }
 
-    /* Mode ikon (desktop) */
     function setCollapsed(c, persist) {
         root.classList.toggle('sb-collapsed', c);
         if (collapseBtn) {
@@ -1420,7 +1422,6 @@
     if (nav && pillHover && pillActive) {
         nav.classList.add('has-pills');
 
-        // Pil aktif meluncur dari menu halaman sebelumnya ke menu halaman ini
         if (activeEl) {
             var key = activeEl.getAttribute('data-nav-key');
             var from = store('s', 'simfasNavFrom');
@@ -1437,7 +1438,6 @@
             store('s', 'simfasNavFrom', key);
         }
 
-        // Pil hover mengikuti kursor
         nav.addEventListener('pointerover', function (e) {
             if (e.pointerType === 'touch') return;
             var link = e.target.closest('.side-link');
@@ -1446,7 +1446,6 @@
         nav.addEventListener('pointerleave', hideHover);
         nav.addEventListener('scroll', hideHover, { passive: true });
 
-        // Grup menu bersarang
         nav.addEventListener('click', function (e) {
             var parent = e.target.closest('.nav-parent');
             if (!parent) return;
@@ -1455,7 +1454,6 @@
             setGroup(group, !group.classList.contains('is-open'));
         });
 
-        // Klik menu: pil langsung meluncur ke tujuan sebelum halaman berpindah
         nav.addEventListener('click', function (e) {
             if (reduceMotion || e.defaultPrevented || e.button !== 0) return;
             if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -1497,7 +1495,6 @@
         if (!sidebar) return;
         if (e.key === 'Escape' && sidebar.classList.contains('show')) { setSidebar(false); return; }
 
-        // Ctrl/⌘ + B: ciutkan/perluas sidebar (desktop) atau buka/tutup drawer (layar kecil)
         if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') {
             var t = e.target;
             if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
@@ -1513,7 +1510,7 @@
         syncActive(0);
     });
 
-    /* Drawer yang bisa digeser (sentuh): geser ke kiri untuk menutup, tarik dari tepi kiri untuk membuka */
+    /* Drawer geser */
     var drag = null;
 
     function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -1539,7 +1536,6 @@
 
             if (!drag.started) {
                 if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-                // Gerakan vertikal atau arah salah: bukan geser drawer
                 if (Math.abs(dy) > Math.abs(dx) || (drag.mode === 'close' ? dx > 0 : dx < 0)) { drag = null; return; }
                 drag.started = true;
                 sidebar.classList.add('is-dragging');
@@ -1575,7 +1571,7 @@
         document.addEventListener('pointercancel', endDrag);
     }
 
-    /* ---------- Transisi halus saat berpindah halaman ---------- */
+    /* Transisi saat berpindah halaman */
     document.addEventListener('click', function (e) {
         if (reduceMotion || e.defaultPrevented || e.button !== 0) return;
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -1596,7 +1592,6 @@
         setTimeout(function () { window.location.href = a.href; }, 170);
     });
 
-    // Tombol "kembali" browser (bfcache): pastikan halaman tampil normal
     window.addEventListener('pageshow', function (e) {
         if (e.persisted) {
             document.body.classList.remove('is-leaving');
@@ -1604,8 +1599,7 @@
         }
     });
 
-    /* ---------- Tabel responsif ---------- */
-    // 1) Bungkus tabel yang belum punya .table-responsive agar bisa di-scroll horizontal
+    /* Tabel responsif */
     document.querySelectorAll('.page-content table.table').forEach(function (table) {
         if (table.closest('.table-responsive')) return;
         var wrap = document.createElement('div');
@@ -1614,7 +1608,6 @@
         wrap.appendChild(table);
     });
 
-    // 2) Petunjuk "geser" di layar kecil, hanya bila tabel memang melebihi lebar layar
     var hints = [];
     document.querySelectorAll('.page-content .table-responsive').forEach(function (wrap) {
         var hint = document.createElement('div');
